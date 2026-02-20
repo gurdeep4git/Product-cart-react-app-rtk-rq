@@ -1,20 +1,25 @@
-import React, { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { fetchProductById } from "./productsSlice";
 import FullPageLoader from "../../components/FullPageLoader";
 import { addToCart } from "../cart/cartSlice";
 import { notify } from "../../services/notify";
+import { useQuery } from "@tanstack/react-query";
+import { fetchProductById } from "../../services/productApi";
 
 export default function ProductDetails() {
   const { id } = useParams();
-  const { isLoading, currentProduct } = useSelector((state) => state.products);
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    console.log("Dispatching for id:", id);
-    dispatch(fetchProductById(id));
-  }, [id, dispatch]);
+  //const { isLoading, currentProduct } = useSelector((state) => state.products);
+  // useEffect(() => {
+  //   console.log("Dispatching for id:", id);
+  //   dispatch(fetchProductById(id));
+  // }, [id, dispatch]);
+
+  const { data: currentProduct, isLoading } = useQuery({
+    queryKey: ["currentProduct"],
+    queryFn: () => fetchProductById(id),
+  });
 
   if (isLoading || !currentProduct) {
     return <FullPageLoader />;
@@ -26,9 +31,9 @@ export default function ProductDetails() {
   ).toFixed(2);
 
   const handleAddToCart = () => {
-    dispatch(addToCart(currentProduct))
-    notify.success(`${currentProduct.title} added to cart`)
-  }
+    dispatch(addToCart(currentProduct));
+    notify.success(`${currentProduct.title} added to cart`);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-purple-50 py-16 px-6">
@@ -62,9 +67,11 @@ export default function ProductDetails() {
             {/* Rating */}
             <div className="flex items-center gap-2">
               <div className="flex text-yellow-400">
-                {Array.from({ length: currentProduct.rating }).map((_, index) => (
-                  <span key={index}>⭐</span>
-                ))}
+                {Array.from({ length: currentProduct.rating }).map(
+                  (_, index) => (
+                    <span key={index}>⭐</span>
+                  ),
+                )}
               </div>
               <span className="text-gray-600 text-sm">
                 ({currentProduct.rating})
@@ -110,7 +117,10 @@ export default function ProductDetails() {
 
             {/* Buttons */}
             <div className="flex gap-4 pt-6">
-              <button onClick={handleAddToCart} className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-xl shadow-md hover:bg-purple-700 transition">
+              <button
+                onClick={handleAddToCart}
+                className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-xl shadow-md hover:bg-purple-700 transition"
+              >
                 Add to Cart
               </button>
             </div>
