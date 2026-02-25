@@ -6,6 +6,7 @@ const initialState = {
     search: "",
     page: 1,
     limit: 12,
+    category:''
   },
 };
 
@@ -47,6 +48,9 @@ const productsSlice = createSlice({
   reducers: {
     search(state, action) {
       state.filters.search = action.payload;
+    },
+    filterByCategory(state,action){
+      state.filters.category = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -75,5 +79,5 @@ const productsSlice = createSlice({
       // });
   },
 });
-export const { search } = productsSlice.actions;
+export const { search, filterByCategory } = productsSlice.actions;
 export default productsSlice.reducer;

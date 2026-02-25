@@ -6,7 +6,7 @@ export default function Search() {
   const searchValue = useSelector((state) => state.products.filters.search);
 
   return (
-    <div className="relative w-full max-w-md mb-5">
+    <div className="relative w-full max-w-md">
       {/* Search Emoji */}
       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
         🔍

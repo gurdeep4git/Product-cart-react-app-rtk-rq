@@ -9,6 +9,9 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import CheckoutPage from "./features/checkout/CheckoutPage";
+import ShippingForm from "./features/checkout/components/ShippingForm";
+import OrderSummary from "./features/checkout/components/OrderSummary";
 function App() {
   const queryClient = new QueryClient();
 
@@ -22,6 +25,10 @@ function App() {
                 <Route index element={<ProductsPage />}></Route>
                 <Route path="products/:id" element={<ProductDetails />}></Route>
                 <Route path="cart" element={<CartPage />}></Route>
+                <Route path="checkout" element={<CheckoutPage />}>
+                  <Route index element={<ShippingForm />}></Route>
+                  <Route path="ordersummary" element={<OrderSummary />}></Route>
+                </Route>
               </Route>
             </Routes>
             <ToastContainer

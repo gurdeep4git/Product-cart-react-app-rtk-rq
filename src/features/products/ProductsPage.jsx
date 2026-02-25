@@ -1,22 +1,25 @@
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ProductCard from "./ProductCard";
 import Search from "../../components/Search";
 import Spinner from "../../components/Spinner";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { fetchProducts } from "../../services/productApi";
+import { fetchProducts, fetchCategories } from "../../services/productApi";
+import { filterByCategory } from "./productsSlice";
 
 export default function ProductsPage() {
-  const { search } = useSelector((state) => state.products.filters);
+  const { search, category } = useSelector((state) => state.products.filters);
+  const dispatch = useDispatch();
 
-  // const { data: products, isLoading } = useQuery({
-  //   queryKey: ["products", search],
-  //   queryFn: () => fetchProducts(search),
-  // });
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => fetchCategories(),
+  });
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteQuery({
-      queryKey: ["products", search],
-      queryFn: ({ pageParam = 0 }) => fetchProducts({ pageParam, search }),
+      queryKey: ["products", search, category],
+      queryFn: ({ pageParam = 0 }) =>
+        fetchProducts({ pageParam, search, category }),
       getNextPageParam: (lastPage, allPages) => {
         const totalFetched = allPages
           .map((page) => page.products.length)
@@ -37,7 +40,37 @@ export default function ProductsPage() {
 
   return (
     <>
-      <Search />
+      <div className="flex flex-col sm:flex-row gap-4 items-center mb-6">
+        <Search />
+
+        <select
+          value={category}
+          onChange={(e) => dispatch(filterByCategory(e.target.value))}
+          className="
+              px-4 py-2
+              rounded-lg
+              border border-purple-400
+              bg-purple-50
+              text-purple-900
+              font-medium
+              shadow-sm
+              focus:outline-none
+              focus:ring-2
+              focus:ring-purple-500
+              focus:border-purple-500
+              transition
+              cursor-pointer
+    "
+        >
+          <option value="">All Categories</option>
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {isLoading ? (
         <div className="h-64 flex items-center justify-center">
           <Spinner size="md" />
@@ -67,7 +100,6 @@ export default function ProductsPage() {
         >
           {isFetchingNextPage ? "Loading..." : "Load More"}
         </button>
-        
       </div>
     </>
   );

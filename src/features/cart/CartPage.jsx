@@ -127,7 +127,7 @@ const CartPage = () => {
           <span>${grandTotal.toFixed(2)}</span>
         </div>
 
-        <button className="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition duration-300 font-semibold">
+        <button onClick={()=>navigate("/checkout")} className="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition duration-300 font-semibold">
           Proceed to Checkout
         </button>
       </div>
